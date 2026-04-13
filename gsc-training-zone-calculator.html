@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Training Zone Calculator | Garth Spencer Coaching</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      background: #0f1412;
+      color: #e8f4f0;
+      font-family: 'Barlow', sans-serif;
+      padding: 0 0 60px;
+    }
+    .app { max-width: 720px; margin: 0 auto; padding: 32px 20px 60px; }
+
+    /* LOGO */
+    .logo-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 36px; }
+    .brand { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; letter-spacing: 2px; text-transform: uppercase; color: #1D9E75; }
+    .sub { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #7aada0; margin-top: 2px; }
+
+    /* HEADINGS */
+    h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 30px; font-weight: 700; letter-spacing: 1px; margin-bottom: 6px; color: #e8f4f0; }
+    .tagline { font-size: 14px; color: #7aada0; margin-bottom: 32px; }
+
+    /* SPORT TABS */
+    .sport-tabs { display: flex; gap: 4px; margin-bottom: 28px; background: #161e1b; border-radius: 10px; padding: 4px; }
+    .sport-tab {
+      flex: 1; padding: 11px 8px; border: none; background: transparent;
+      color: #7aada0; font-family: 'Barlow Condensed', sans-serif; font-size: 16px;
+      font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+      cursor: pointer; border-radius: 7px; transition: background 0.2s, color 0.2s;
+    }
+    .sport-tab:hover { color: #e8f4f0; background: #1c2822; }
+
+    /* PANELS */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* CARD */
+    .card { background: #161e1b; border: 1px solid rgba(29,158,117,0.2); border-radius: 12px; padding: 22px 24px; margin-bottom: 16px; }
+    .card-title { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #1D9E75; margin-bottom: 14px; }
+
+    /* FORM */
+    label { display: block; font-size: 13px; color: #7aada0; margin-bottom: 6px; margin-top: 16px; }
+    label:first-of-type { margin-top: 0; }
+    input[type=number], input[type=text], select {
+      width: 100%; padding: 11px 13px;
+      background: #1c2822; border: 1px solid rgba(29,158,117,0.25);
+      border-radius: 8px; color: #e8f4f0;
+      font-family: 'Barlow', sans-serif; font-size: 15px; outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus { border-color: #1D9E75; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* SUB TABS */
+    .sub-tabs { display: flex; gap: 4px; margin-bottom: 18px; }
+    .sub-tab {
+      padding: 7px 16px; border: 1px solid rgba(29,158,117,0.2);
+      background: transparent; color: #7aada0; font-size: 13px;
+      cursor: pointer; border-radius: 6px; transition: all 0.2s;
+      font-family: 'Barlow', sans-serif;
+    }
+    .sub-tab.active { border-color: #EF9F27; color: #EF9F27; background: rgba(239,159,39,0.08); }
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    /* CALCULATE BUTTON */
+    .calc-btn {
+      width: 100%; padding: 14px; border: none; border-radius: 10px;
+      background: #EF9F27; color: #1a1000;
+      font-family: 'Barlow Condensed', sans-serif; font-size: 16px;
+      font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+      cursor: pointer; margin-top: 22px;
+      transition: filter 0.15s, transform 0.1s;
+    }
+    .calc-btn:hover { filter: brightness(1.1); }
+    .calc-btn:active { transform: scale(0.98); }
+
+    /* RESULTS */
+    .results { margin-top: 22px; display: none; }
+    .results.show { display: block; }
+    .result-header { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #7aada0; margin-bottom: 10px; }
+
+    /* ZONE ROWS */
+    .zone-row { display: grid; grid-template-columns: 90px 1fr 160px; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 8px; margin-bottom: 6px; background: #1c2822; border-left: 3px solid transparent; }
+    .zone-name { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.5px; }
+    .zone-label { font-size: 12px; color: #7aada0; }
+    .zone-value { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; text-align: right; }
+    .z1 { border-color: #4aaed4; } .z1 .zone-name, .z1 .zone-value { color: #4aaed4; }
+    .z2 { border-color: #1D9E75; } .z2 .zone-name, .z2 .zone-value { color: #1D9E75; }
+    .z3 { border-color: #9FE1CB; } .z3 .zone-name, .z3 .zone-value { color: #9FE1CB; }
+    .z4 { border-color: #EF9F27; } .z4 .zone-name, .z4 .zone-value { color: #EF9F27; }
+    .z5 { border-color: #e24b4a; } .z5 .zone-name, .z5 .zone-value { color: #e24b4a; }
+
+    /* HIGHLIGHT BOXES */
+    .hl-teal { background: rgba(29,158,117,0.1); border: 1px solid rgba(29,158,117,0.3); border-radius: 10px; padding: 16px 20px; margin-bottom: 18px; }
+    .hl-amber { background: rgba(239,159,39,0.1); border: 1px solid rgba(239,159,39,0.3); border-radius: 10px; padding: 16px 20px; margin-bottom: 18px; }
+    .hl-label { font-size: 11px; color: #7aada0; letter-spacing: 1.5px; text-transform: uppercase; }
+    .hl-val-teal { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: #1D9E75; margin-top: 3px; }
+    .hl-val-amber { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: #EF9F27; margin-top: 3px; }
+    .hl-sub { font-size: 12px; color: #7aada0; margin-top: 3px; }
+
+    /* TIP */
+    .tip { font-size: 12px; color: #7aada0; margin-top: 14px; line-height: 1.7; padding: 12px 16px; background: #1c2822; border-radius: 8px; }
+
+    /* CALLOUT */
+    .callout { background: rgba(239,159,39,0.07); border: 1px solid rgba(239,159,39,0.25); border-radius: 8px; padding: 13px 16px; margin-top: 16px; font-size: 12px; color: #FAC775; line-height: 1.75; }
+    .callout strong { color: #EF9F27; }
+
+    /* ZONE TOGGLE (power/hr) */
+    .zone-toggle { display: flex; gap: 6px; margin-top: 18px; }
+    .zt-btn {
+      flex: 1; padding: 9px; border: 1px solid rgba(29,158,117,0.2);
+      background: transparent; color: #7aada0;
+      font-size: 12px; font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+      border-radius: 7px; cursor: pointer; transition: all 0.2s;
+    }
+    .zt-btn.on { background: rgba(29,158,117,0.15); border-color: #1D9E75; color: #9FE1CB; }
+
+    /* RAMP STAGES */
+    .ramp-info { font-size: 13px; color: #7aada0; line-height: 1.7; margin-bottom: 16px; }
+    .ramp-stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 6px; margin-bottom: 16px; }
+    .stage-pill { background: #1c2822; border: 1px solid rgba(29,158,117,0.2); border-radius: 6px; padding: 7px 10px; text-align: center; }
+    .stage-pill .sw { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; color: #1D9E75; }
+    .stage-pill .sm { font-size: 11px; color: #7aada0; }
+
+    /* NOTE */
+    .note { font-size: 12px; color: #7aada0; line-height: 1.6; margin-top: 8px; }
+
+    /* RESPONSIVE */
+    @media (max-width: 480px) {
+      .row2 { grid-template-columns: 1fr; }
+      .zone-row { grid-template-columns: 80px 1fr 120px; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <div class="logo-bar">
+      <svg width="36" height="36" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 3C10 8 6 12 8 18C10 24 14 27 16 29C18 27 22 24 24 18C26 12 22 8 16 3Z" fill="#1D9E75" opacity="0.85"/>
+        <path d="M16 7C12 11 10 15 12 19C13.5 22.5 15 25 16 27C17 25 18.5 22.5 20 19C22 15 20 11 16 7Z" fill="#EF9F27" opacity="0.9"/>
+        <path d="M16 12C14 14 13 17 14.5 19.5C15 20.5 15.5 21.5 16 22.5C16.5 21.5 17 20.5 17.5 19.5C19 17 18 14 16 12Z" fill="#0f1412"/>
+      </svg>
+      <div>
+        <div class="brand">Garth Spencer Coaching</div>
+        <div class="sub">Training Zone Calculator</div>
+      </div>
+    </div>
+
+    <h1>Find Your Training Zones</h1>
+    <p class="tagline">Enter your test results below to get your personalised zones for swim, bike and run.</p>
+
+    <div class="sport-tabs">
+      <button class="sport-tab" id="tab-swim" onclick="switchSport('swim')">Swim</button>
+      <button class="sport-tab" id="tab-bike" onclick="switchSport('bike')">Bike</button>
+      <button class="sport-tab" id="tab-run" onclick="switchSport('run')">Run</button>
+    </div>
+
+    <!-- ==================== SWIM ==================== -->
+    <div class="panel" id="panel-swim">
+      <div class="card">
+        <div class="card-title">Critical Swim Speed Test</div>
+        <p style="font-size:13px;color:#7aada0;margin-bottom:18px;line-height:1.65;">Swim a maximal 400m effort, rest fully, then swim a maximal 200m effort. Enter your times below. CSS is calculated from the pace difference between the two distances.</p>
+        <div class="row2">
+          <div>
+            <label>400m time (mm:ss)</label>
+            <input type="text" id="s400" placeholder="e.g. 7:20" />
+          </div>
+          <div>
+            <label>200m time (mm:ss)</label>
+            <input type="text" id="s200" placeholder="e.g. 3:20" />
+          </div>
+        </div>
+        <button class="calc-btn" onclick="calcSwim()">Calculate Swim Zones</button>
+      </div>
+      <div class="results" id="swim-results">
+        <div class="hl-teal" id="css-display"></div>
+        <div class="result-header">Your 5 CSS Zones — pace per 100m</div>
+        <div id="swim-zones"></div>
+        <div class="tip">Zone 4 is your CSS pace — this is your threshold and the anchor for all structured swim sets. Zone 2 is your aerobic base for longer continuous efforts. In swimming, slower pace = easier effort, so zones are shown as seconds per 100m above your CSS.</div>
+      </div>
+    </div>
+
+    <!-- ==================== BIKE ==================== -->
+    <div class="panel" id="panel-bike">
+      <div class="card">
+        <div class="card-title">Choose Your Test</div>
+        <div class="sub-tabs">
+          <button class="sub-tab active" onclick="switchBikeTest('ramp')">Ramp Test</button>
+          <button class="sub-tab" onclick="switchBikeTest('ftp20')">20-Min FTP Test</button>
+        </div>
+
+        <div class="sub-panel active" id="bike-ramp">
+          <p class="ramp-info">Starting at 100W, increase by 25W every 60 seconds. Ride until failure. Select the last complete minute you held.</p>
+          <div class="ramp-stages" id="ramp-stage-pills"></div>
+          <div style="max-width:300px;">
+            <label>Last completed stage (W)</label>
+            <select id="ramp-last-stage"><option value="">Select stage</option></select>
+          </div>
+          <div class="callout">
+            <strong>Worth knowing:</strong> The ramp test tends to favour athletes with strong short-duration capacity. If your training is mostly long aerobic work, the ramp may overestimate your FTP slightly. The 20-min test is generally more accurate for endurance athletes.
+          </div>
+        </div>
+
+        <div class="sub-panel" id="bike-ftp20">
+          <p class="ramp-info">Warm up 15–20 mins including 2–3 x 1-min hard efforts. Then ride all-out for exactly 20 minutes. FTP = 95% of average power.</p>
+          <label>20-min average power (W)</label>
+          <input type="number" id="ftp20-power" placeholder="e.g. 240" min="50" max="600" />
+          <label>Body weight (kg) — optional, for W/kg</label>
+          <input type="number" id="ftp20-weight" placeholder="e.g. 75" min="40" max="150" step="0.5" />
+        </div>
+
+        <div class="zone-toggle">
+          <button class="zt-btn on" id="zp-btn" onclick="toggleZoneType('power')">Power Zones</button>
+          <button class="zt-btn" id="zhr-btn" onclick="toggleZoneType('hr')">Heart Rate Zones</button>
+        </div>
+
+        <div id="bike-hr-fields" style="display:none;margin-top:14px;">
+          <label>Max HR (bpm)</label>
+          <input type="number" id="bike-max-hr" placeholder="e.g. 185" min="120" max="220" />
+          <p class="note">Use the highest HR you've recorded in a race or hard interval session in the last 6 months. Bike HR zones typically sit 5–8 bpm lower than run zones.</p>
+        </div>
+
+        <button class="calc-btn" onclick="calcBike()">Calculate Bike Zones</button>
+      </div>
+      <div class="results" id="bike-results">
+        <div class="hl-teal" id="ftp-display"></div>
+        <div id="bike-zones-output"></div>
+        <div class="tip" id="bike-tip"></div>
+      </div>
+    </div>
+
+    <!-- ==================== RUN ==================== -->
+    <div class="panel" id="panel-run">
+      <div class="card">
+        <div class="card-title">Run Threshold Test — Heart Rate Zones</div>
+        <p style="font-size:13px;color:#7aada0;margin-bottom:18px;line-height:1.65;">Warm up for 10 minutes. Then run as hard as you can sustain for 20 minutes. Your average HR for those 20 minutes is your Lactate Threshold Heart Rate (LTHR).</p>
+        <div class="row2">
+          <div>
+            <label>Average HR for 20-min test (bpm)</label>
+            <input type="number" id="run-lthr" placeholder="e.g. 172" min="100" max="220" />
+          </div>
+          <div>
+            <label>Max HR (bpm)</label>
+            <input type="number" id="run-max-hr" placeholder="e.g. 185" min="120" max="220" />
+          </div>
+        </div>
+        <p class="note" style="margin-top:12px;">Max HR anchors your zones. Use the highest HR you've seen in a race or hard session in the last 6 months. Leave blank and we'll estimate it.</p>
+        <button class="calc-btn" onclick="calcRun()">Calculate Run Zones</button>
+      </div>
+      <div class="results" id="run-results">
+        <div class="hl-amber" id="lthr-display"></div>
+        <div class="result-header">Your 5 Run Heart Rate Zones</div>
+        <div id="run-zones"></div>
+        <div class="tip">Zone 2 is where the bulk of your running should happen — conversational pace, building your aerobic engine. Zone 4 (80–87% max HR) is threshold — hard but sustainable for 3–10 min efforts. Zone 5 is reserved for short sharp intervals only.</div>
+      </div>
+    </div>
+
+  </div><!-- /app -->
+
+  <script>
+    // ── Tab switching ──────────────────────────────────────────────
+    function switchSport(s) {
+      ['swim', 'bike', 'run'].forEach(function(x) {
+        var tab = document.getElementById('tab-' + x);
+        var panel = document.getElementById('panel-' + x);
+        if (x === s) {
+          tab.style.background = '#EF9F27';
+          tab.style.color = '#1a1000';
+          tab.style.fontWeight = '700';
+          panel.classList.add('active');
+        } else {
+          tab.style.background = 'transparent';
+          tab.style.color = '#7aada0';
+          tab.style.fontWeight = '600';
+          panel.classList.remove('active');
+        }
+      });
+    }
+
+    function switchBikeTest(t) {
+      document.querySelectorAll('.sub-tab').forEach(function(b, i) {
+        b.classList.toggle('active', ['ramp', 'ftp20'][i] === t);
+      });
+      document.querySelectorAll('.sub-panel').forEach(function(p) {
+        p.classList.remove('active');
+      });
+      document.getElementById('bike-' + t).classList.add('active');
+      window._bikeTest = t;
+    }
+
+    window._bikeTest = 'ramp';
+    window._zoneType = 'power';
+
+    function toggleZoneType(t) {
+      window._zoneType = t;
+      document.getElementById('zp-btn').classList.toggle('on', t === 'power');
+      document.getElementById('zhr-btn').classList.toggle('on', t === 'hr');
+      document.getElementById('bike-hr-fields').style.display = t === 'hr' ? 'block' : 'none';
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────
+    function parseMmSs(str) {
+      str = (str || '').trim();
+      var p = str.split(':');
+      return p.length === 2 ? parseInt(p[0]) * 60 + parseFloat(p[1]) : parseFloat(str) || null;
+    }
+
+    function secsToPace(s) {
+      var m = Math.floor(s / 60), sec = Math.round(s % 60);
+      return m + ':' + (sec < 10 ? '0' : '') + sec;
+    }
+
+    var zShort = ['Zone 1', 'Zone 2', 'Zone 3', 'Zone 4', 'Zone 5'];
+    var zClass = ['z1', 'z2', 'z3', 'z4', 'z5'];
+    var zDesc  = ['Recovery', 'Aerobic base', 'Tempo', 'Threshold', 'VO2 Max'];
+
+    function zRow(i, val) {
+      return '<div class="zone-row ' + zClass[i] + '">' +
+        '<div class="zone-name">' + zShort[i] + '</div>' +
+        '<div class="zone-label">' + zDesc[i] + '</div>' +
+        '<div class="zone-value">' + val + '</div>' +
+        '</div>';
+    }
+
+    // ── Swim ──────────────────────────────────────────────────────
+    function calcSwim() {
+      var t4 = parseMmSs(document.getElementById('s400').value);
+      var t2 = parseMmSs(document.getElementById('s200').value);
+      if (!t4 || !t2 || t4 <= 0 || t2 <= 0) {
+        alert('Please enter valid times for both distances.'); return;
+      }
+      if (t4 <= t2) {
+        alert('Your 400m time must be slower than your 200m time. Please check your inputs.'); return;
+      }
+      // Correct CSS formula: CSS (secs/100m) = (T400 - T200) / 2
+      var css = (t4 - t2) / 2;
+      document.getElementById('css-display').innerHTML =
+        '<div class="hl-label">Critical Swim Speed</div>' +
+        '<div class="hl-val-teal">' + secsToPace(css) + ' /100m</div>' +
+        '<div class="hl-sub">Your threshold swim pace — equivalent to a maximal 1500m effort</div>';
+      // Zones expressed as seconds added to CSS pace (slower = easier in swimming)
+      // Z1 CSS+20-30s, Z2 CSS+10-20s, Z3 CSS+5-10s, Z4 CSS to CSS+5s, Z5 faster than CSS
+      var bands = [[20, 30], [10, 20], [5, 10], [0, 5], null];
+      var html = '';
+      bands.forEach(function(b, i) {
+        var val = i === 4
+          ? 'faster than ' + secsToPace(css)
+          : secsToPace(css + b[0]) + ' – ' + secsToPace(css + b[1]);
+        html += zRow(i, val);
+      });
+      document.getElementById('swim-zones').innerHTML = html;
+      document.getElementById('swim-results').classList.add('show');
+    }
+
+    // ── Ramp stage builder ────────────────────────────────────────
+    (function() {
+      var ph = '', oh = '<option value="">Select stage</option>';
+      for (var w = 100; w <= 450; w += 25) {
+        var m = Math.round((w - 100) / 25) + 1;
+        ph += '<div class="stage-pill"><div class="sw">' + w + 'W</div><div class="sm">Min ' + m + '</div></div>';
+        oh += '<option value="' + w + '">' + w + 'W — min ' + m + '</option>';
+      }
+      document.getElementById('ramp-stage-pills').innerHTML = ph;
+      document.getElementById('ramp-last-stage').innerHTML = oh;
+    })();
+
+    // ── Bike ──────────────────────────────────────────────────────
+    function calcBike() {
+      var ftp;
+      if (window._bikeTest === 'ramp') {
+        var last = parseInt(document.getElementById('ramp-last-stage').value);
+        if (!last) { alert('Please select your last completed stage.'); return; }
+        ftp = Math.round(last * 0.75);
+      } else {
+        var avg = parseInt(document.getElementById('ftp20-power').value);
+        if (!avg) { alert('Please enter your 20-min average power.'); return; }
+        ftp = Math.round(avg * 0.95);
+      }
+      var wt = parseFloat(document.getElementById('ftp20-weight') ? document.getElementById('ftp20-weight').value : 0);
+      var wkg = wt > 0
+        ? ' <span style="font-size:14px;color:#7aada0;">(' + (ftp / wt).toFixed(2) + ' W/kg)</span>'
+        : '';
+      document.getElementById('ftp-display').innerHTML =
+        '<div class="hl-label">Estimated FTP</div>' +
+        '<div class="hl-val-teal">' + ftp + 'W' + wkg + '</div>' +
+        '<div class="hl-sub">Functional Threshold Power</div>';
+
+      var html = '';
+      if (window._zoneType === 'power') {
+        var pz = [[0.55, 0.75], [0.76, 0.90], [0.91, 1.05], [1.06, 1.20], [1.21, 1.50]];
+        html = '<div class="result-header" style="margin-top:4px;">Power Zones (Watts)</div>';
+        pz.forEach(function(p, i) {
+          html += zRow(i, Math.round(ftp * p[0]) + ' – ' + Math.round(ftp * p[1]) + 'W');
+        });
+        document.getElementById('bike-tip').textContent =
+          'Zone 2 is your long ride aerobic base. Zone 4 is threshold — use for sweet spot intervals. Zone 5 is VO2 max work: short, sharp, and used sparingly.';
+      } else {
+        var mxHR = parseInt(document.getElementById('bike-max-hr').value);
+        if (!mxHR) { alert('Please enter your max HR for heart rate zones.'); return; }
+        var mpc = [[0, 0.60], [0.60, 0.70], [0.70, 0.80], [0.80, 0.87], [0.87, 1.00]];
+        html = '<div class="result-header" style="margin-top:4px;">Heart Rate Zones (bpm) — max HR: ' + mxHR + 'bpm</div>';
+        mpc.forEach(function(p, i) {
+          var lo = Math.round(mxHR * p[0]), hi = Math.round(mxHR * p[1]);
+          var val = i === 0 ? 'below ' + hi + ' bpm'
+            : i === 4 ? lo + ' – ' + mxHR + ' bpm'
+            : lo + ' – ' + hi + ' bpm';
+          html += zRow(i, val);
+        });
+        document.getElementById('bike-tip').textContent =
+          'Bike HR zones typically sit 5–8 bpm lower than run zones. HR lags effort by 15–30 seconds — use power as your primary metric where possible.';
+      }
+      document.getElementById('bike-zones-output').innerHTML = html;
+      document.getElementById('bike-results').classList.add('show');
+    }
+
+    // ── Run ───────────────────────────────────────────────────────
+    function calcRun() {
+      var lthr = parseInt(document.getElementById('run-lthr').value);
+      var mxIn = parseInt(document.getElementById('run-max-hr').value);
+      if (!lthr) { alert('Please enter your average HR from the 20-min test.'); return; }
+      var maxHR = mxIn || Math.round(lthr / 0.91);
+      var estimated = !mxIn;
+      document.getElementById('lthr-display').innerHTML =
+        '<div class="hl-label">Lactate Threshold HR</div>' +
+        '<div class="hl-val-amber">' + lthr + ' bpm</div>' +
+        '<div class="hl-sub">Max HR: ' + maxHR + ' bpm' + (estimated ? ' (estimated)' : '') + '</div>';
+      var mpc = [[0, 0.60], [0.60, 0.70], [0.70, 0.80], [0.80, 0.87], [0.87, 1.00]];
+      var html = '';
+      mpc.forEach(function(p, i) {
+        var lo = Math.round(maxHR * p[0]), hi = Math.round(maxHR * p[1]);
+        var val = i === 0 ? 'below ' + hi + ' bpm'
+          : i === 4 ? lo + ' – ' + maxHR + ' bpm'
+          : lo + ' – ' + hi + ' bpm';
+        html += zRow(i, val);
+      });
+      document.getElementById('run-zones').innerHTML = html;
+      document.getElementById('run-results').classList.add('show');
+    }
+
+    // ── Init — set Swim tab active on load ────────────────────────
+    switchSport('swim');
+  </script>
+</body>
+</html>
